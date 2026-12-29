@@ -18,7 +18,8 @@ plugins {
 }
 
 /** 64-bit ARM for phones and tablets; 32-bit ARM for TVs that run a 32-bit system on a 64-bit CPU. */
-val targetAbis = listOf("arm64-v8a", "armeabi-v7a")
+val targetAbis = providers.gradleProperty("mero.abis").getOrElse("arm64-v8a,armeabi-v7a")
+    .split(',').map(String::trim).filter(String::isNotEmpty)
 /** The Rust core, shared with the other platforms at the repository root. */
 val rustWorkspace = rootProject.layout.projectDirectory.dir("../rust")
 val rustSources = rustWorkspace.asFileTree.matching { exclude("target/**") }

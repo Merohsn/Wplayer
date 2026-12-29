@@ -14,6 +14,7 @@ fn main() {
     let abi = match env::var("CARGO_CFG_TARGET_ARCH").unwrap().as_str() {
         "aarch64" => "arm64-v8a",
         "arm" => "armeabi-v7a",
+        "x86_64" => "x86_64",
         arch => panic!("android/native/build.sh does not build for {arch}"),
     };
     let dir = PathBuf::from(env::var("CARGO_MANIFEST_DIR").unwrap())

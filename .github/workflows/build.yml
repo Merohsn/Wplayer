@@ -12,6 +12,9 @@ on:
       force_native:
         description: "Rebuild the native libraries even if the cache has them"
         default: "false"
+      skip_native:
+        description: "Skip the native libraries entirely (Kotlin-only check)"
+        default: "false"
 
 permissions:
   contents: read
@@ -72,12 +75,14 @@ jobs:
 
       - name: Native cache
         id: nativecache
+        if: inputs.skip_native != 'true'
         uses: actions/cache@v4
         with:
           path: android/native/out
           key: native-${{ hashFiles('android/native/versions.env','android/native/build.sh','android/native/patches/**') }}-${{ inputs.abis }}
 
       - name: Build native libraries
+        if: inputs.skip_native != 'true'
         run: |
           cd android/native
           if [ "${{ inputs.force_native }}" != "true" ] && [ -f out/jniLibs/arm64-v8a/libmpv.so ]; then
@@ -112,6 +117,7 @@ jobs:
           if-no-files-found: error
 
       - name: Upload native libraries
+        if: inputs.skip_native != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: native-out

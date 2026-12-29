@@ -31,6 +31,10 @@ plugins {
     alias(libs.plugins.aboutlibraries)
 }
 
+/** The ABIs to package, from -Pmero.abis (comma separated) or the phone and TV builds. */
+val meroAbis: List<String> = providers.gradleProperty("mero.abis").getOrElse("arm64-v8a,armeabi-v7a")
+    .split(',').map(String::trim).filter(String::isNotEmpty)
+
 /**
  * The release key, from keystore.properties at the repository root (not committed; keep a backup
  * outside the repository).
@@ -74,7 +78,8 @@ android {
         targetSdk = 37
         versionCode = releaseVersionCode
         versionName = gitDescribe
-        ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
+        // Phones and TVs are the ARM builds; -Pmero.abis=x86_64 builds the emulator variant.
+        ndk { abiFilters += meroAbis }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // Where in-app updates come from; a fork sets wplayer.updateRepository=owner/repo in
         // gradle.properties, since only APKs signed with its own key can update its installs.

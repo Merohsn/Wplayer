@@ -1,0 +1,66 @@
+#!/usr/bin/env bash
+# Installs the built APK in a running emulator, plays a test clip through it and
+# captures what the screen shows. Run by .github/workflows/emulator.yml.
+set -euo pipefail
+
+ADB="${ANDROID_HOME}/platform-tools/adb"
+PKG=com.mero.player
+export ADB
+
+mkdir -p shots
+"$ADB" wait-for-device
+"$ADB" shell settings put global window_animation_scale 0
+"$ADB" shell settings put global transition_animation_scale 0
+"$ADB" shell settings put global animator_duration_scale 0
+
+APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
+echo "installing $APK"
+"$ADB" install -r -g "$APK"
+"$ADB" shell appops set --uid "$PKG" MANAGE_EXTERNAL_STORAGE allow
+"$ADB" shell pm grant "$PKG" android.permission.POST_NOTIFICATIONS || true
+
+# A clip with a title card, so the screenshot shows a real picture and a name.
+ffmpeg -y -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=40" \
+    -f lavfi -i "sine=frequency=440:duration=40" \
+    -vf "drawtext=text='Mero Player test clip':fontsize=72:fontcolor=white:box=1:boxcolor=black@0.5:x=(w-tw)/2:y=(h-th)/2" \
+    -c:v libx264 -pix_fmt yuv420p -preset veryfast -c:a aac -shortest testclip.mp4
+"$ADB" shell mkdir -p /sdcard/Movies
+"$ADB" push testclip.mp4 /sdcard/Movies/MeroPlayerTestClip.mp4
+"$ADB" shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
+    -d file:///sdcard/Movies/MeroPlayerTestClip.mp4 > /dev/null || true
+
+# 1. The library screen as it opens.
+"$ADB" shell am start -n "$PKG/dev.wplayer.app.MainActivity"
+sleep 8
+"$ADB" exec-out screencap -p > shots/01-library.png
+
+# 2. The player, opened straight on the clip.
+"$ADB" shell am start -a android.intent.action.VIEW \
+    -d "file:///sdcard/Movies/MeroPlayerTestClip.mp4" -t video/mp4 \
+    -n "$PKG/dev.wplayer.app.ui.player.OpenWithPlayer"
+sleep 15
+"$ADB" exec-out screencap -p > shots/02-player.png
+# A second frame, later in the clip, with the transport controls shown by a tap.
+"$ADB" shell input tap 540 1200
+sleep 2
+"$ADB" exec-out screencap -p > shots/03-player-controls.png
+
+# 3. Settings, then About.
+"$ADB" shell input keyevent KEYCODE_BACK
+sleep 2
+"$ADB" shell am start -n "$PKG/dev.wplayer.app.MainActivity"
+sleep 4
+python3 scripts/tap_text.py "Settings" "الإعدادات" || true
+sleep 3
+"$ADB" exec-out screencap -p > shots/04-settings.png
+python3 scripts/tap_text.py "About" "حول التطبيق" --scroll=6 || true
+sleep 3
+"$ADB" exec-out screencap -p > shots/05-about.png
+
+# 4. The accent colour row, scrolled to in Appearance.
+python3 scripts/tap_text.py "Appearance" "المظهر" || true
+sleep 3
+python3 scripts/tap_text.py "Accent colour" "لون التمييز" --scroll=4 || true
+"$ADB" exec-out screencap -p > shots/06-accent.png
+
+ls -la shots

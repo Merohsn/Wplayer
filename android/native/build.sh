@@ -42,6 +42,10 @@ select_abi() { # abi: sets the per-ABI toolchain and directories
         armeabi-v7a)
             TRIPLE=armv7a-linux-androideabi LIB_TRIPLE=arm-linux-androideabi
             CPU_FAMILY=arm CPU=armv7-a FFMPEG_ARCH=(--arch=arm --cpu=armv7-a --enable-neon) ;;
+        x86_64)
+            # Only for running the app in an emulator on a computer; phones are the ARM builds.
+            TRIPLE=x86_64-linux-android LIB_TRIPLE=x86_64-linux-android
+            CPU_FAMILY=x86_64 CPU=x86-64 FFMPEG_ARCH=(--arch=x86_64 --cpu=x86-64) ;;
         *) echo "unsupported ABI $ABI" >&2; exit 1 ;;
     esac
     CC="$TOOLCHAIN/bin/$TRIPLE$API-clang"
