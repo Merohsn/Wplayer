@@ -21,7 +21,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
 import dev.wplayer.app.data.model.AccentColor
 import dev.wplayer.app.data.model.ThemeMode
-import android.graphics.Color as AndroidColor
 
 /**
  * The accent chosen in Settings, for screens that draw without loading the
@@ -36,9 +35,8 @@ object MeroAccent {
  * buttons, highlights and the bottom bar, and every surface tinted with its
  * hue, so the colour runs through the whole app rather than sitting on grey.
  */
-private fun accentScheme(accent: Color, dark: Boolean) = Color(accent.toArgb()).let { seed ->
-    val hsl = FloatArray(3)
-    AndroidColor.colorToHSL(seed.toArgb(), hsl)
+private fun accentScheme(accent: Color, dark: Boolean) = accent.toArgb().let { argb ->
+    val hsl = argbToHsl(argb)
     val hue = hsl[0]
     val saturation = hsl[1].coerceIn(0.25f, 1f)
     fun tint(lightness: Float, saturationScale: Float = 1f, saturationBase: Float = 0f): Color =
@@ -107,6 +105,25 @@ private fun accentScheme(accent: Color, dark: Boolean) = Color(accent.toArgb()).
             inverseOnSurface = tint(0.95f, 0.25f),
         )
     }
+}
+
+/** Hue in degrees, saturation and lightness 0..1, from a packed ARGB colour. */
+private fun argbToHsl(argb: Int): FloatArray {
+    val r = ((argb shr 16) and 0xFF) / 255f
+    val g = ((argb shr 8) and 0xFF) / 255f
+    val b = (argb and 0xFF) / 255f
+    val max = maxOf(r, g, b)
+    val min = minOf(r, g, b)
+    val lightness = (max + min) / 2f
+    val delta = max - min
+    val saturation = if (delta == 0f) 0f else delta / (1f - kotlin.math.abs(2f * lightness - 1f))
+    val hue = when {
+        delta == 0f -> 0f
+        max == r -> 60f * (((g - b) / delta) % 6f)
+        max == g -> 60f * (((b - r) / delta) + 2f)
+        else -> 60f * (((r - g) / delta) + 4f)
+    }
+    return floatArrayOf(if (hue < 0f) hue + 360f else hue, saturation.coerceIn(0f, 1f), lightness)
 }
 
 @Composable
