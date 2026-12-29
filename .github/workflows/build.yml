@@ -37,13 +37,20 @@ jobs:
           distribution: temurin
           java-version: '21'
 
-      - uses: android-actions/setup-android@v3
-
       - name: Android SDK packages
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
+          ANDROID_SDK_ROOT: /usr/local/lib/android/sdk
         run: |
-          sdkmanager --install "platform-tools" "cmake;3.22.1" "ndk;30.0.16248370"
-          sdkmanager --install "platforms;android-37.1" || sdkmanager --install "platforms;android-37"
-          sdkmanager --list_installed
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_SDK_ROOT" >> "$GITHUB_ENV"
+          SDKM="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          [ -x "$SDKM" ] || SDKM="$ANDROID_HOME/cmdline-tools/16.0/bin/sdkmanager"
+          yes | "$SDKM" --licenses > /dev/null 2>&1 || true
+          "$SDKM" --install "platform-tools" "cmake;3.22.1" "ndk;30.0.16248370"
+          "$SDKM" --install "platforms;android-37.1" || "$SDKM" --install "platforms;android-37"
+          "$SDKM" --install "build-tools;37.0.0" || true
+          "$SDKM" --list_installed
 
       - uses: dtolnay/rust-toolchain@stable
         with:
