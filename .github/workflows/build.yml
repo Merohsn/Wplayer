@@ -1,0 +1,113 @@
+name: build
+
+on:
+  workflow_dispatch:
+    inputs:
+      abis:
+        description: "Native ABIs to build (space separated)"
+        default: "arm64-v8a"
+      gradle_task:
+        description: "Gradle task to run"
+        default: "assembleRelease"
+      force_native:
+        description: "Rebuild the native libraries even if the cache has them"
+        default: "false"
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 350
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android/sdk/ndk \
+            /usr/local/lib/android/sdk/system-images /opt/hostedtoolcache/CodeQL \
+            /usr/local/share/boost /opt/az
+          df -h /
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Android SDK packages
+        run: |
+          sdkmanager --install "platform-tools" "cmake;3.22.1" "ndk;30.0.16248370"
+          sdkmanager --install "platforms;android-37.1" || sdkmanager --install "platforms;android-37"
+          sdkmanager --list_installed
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: aarch64-linux-android,armv7-linux-androideabi
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+
+      - name: Build tooling
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ninja-build nasm pkg-config libclang-dev libarchive-dev cmake
+          python3 -m pip install --user --break-system-packages meson
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+          cargo install cargo-ndk --locked
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
+          echo "ANDROID_NDK_ROOT=$ANDROID_HOME/ndk/30.0.16248370" >> "$GITHUB_ENV"
+
+      - name: Native cache
+        id: nativecache
+        uses: actions/cache@v4
+        with:
+          path: android/native/out
+          key: native-${{ hashFiles('android/native/versions.env','android/native/build.sh','android/native/patches/**') }}-${{ inputs.abis }}
+
+      - name: Build native libraries
+        run: |
+          cd android/native
+          if [ "${{ inputs.force_native }}" != "true" ] && [ -f out/jniLibs/arm64-v8a/libmpv.so ]; then
+            echo "native libraries restored from cache"
+            ls -la out/jniLibs/*/ | head -40
+            exit 0
+          fi
+          ABIS="${{ inputs.abis }}" ./build.sh
+          ls -la out/jniLibs/*/ | head -60
+
+      - name: Release signing key
+        run: |
+          printf '%s' "${{ secrets.KEYSTORE_BASE64 }}" | base64 -d > "$RUNNER_TEMP/mero-player.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/mero-player.jks"
+            echo "storePassword=${{ secrets.KEYSTORE_PASSWORD }}"
+            echo "keyAlias=${{ secrets.KEY_ALIAS }}"
+            echo "keyPassword=${{ secrets.KEY_PASSWORD }}"
+          } > keystore.properties
+
+      - name: Build APK
+        run: |
+          cd android
+          ./gradlew --console=plain --no-daemon --stacktrace :app:${{ inputs.gradle_task }}
+          find app/build/outputs -name '*.apk' -exec ls -la {} \;
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: apk
+          path: android/app/build/outputs/apk/**/*.apk
+          if-no-files-found: error
+
+      - name: Upload native libraries
+        uses: actions/upload-artifact@v4
+        with:
+          name: native-out
+          path: android/native/out
+          if-no-files-found: warn
+          retention-days: 7
