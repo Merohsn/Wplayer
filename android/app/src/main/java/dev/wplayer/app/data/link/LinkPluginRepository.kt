@@ -179,7 +179,7 @@ class LinkPluginRepository @Inject constructor(
         val connection = (url.openConnection() as HttpURLConnection).apply {
             connectTimeout = TIMEOUT_MILLIS
             readTimeout = TIMEOUT_MILLIS
-            setRequestProperty("User-Agent", "Wplayer/${BuildConfig.VERSION_NAME}")
+            setRequestProperty("User-Agent", "MeroPlayer/${BuildConfig.VERSION_NAME}")
         }
         try {
             if (connection.responseCode != HttpURLConnection.HTTP_OK) throw IOException("HTTP ${connection.responseCode} for ${url.path.substringAfterLast('/')}")

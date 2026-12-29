@@ -80,7 +80,7 @@ import dev.wplayer.app.ui.sources.SourceEditorActions
 import dev.wplayer.app.ui.sources.SourceEditorContent
 import dev.wplayer.app.ui.sources.SourceEditorUiState
 import dev.wplayer.app.ui.sources.SourcesContent
-import dev.wplayer.app.ui.theme.WplayerTheme
+import dev.wplayer.app.ui.theme.MeroTheme
 import dev.wplayer.app.ui.viewer.ImageViewerActions
 import dev.wplayer.app.ui.viewer.ImageViewerContent
 import dev.wplayer.app.ui.viewer.ImageViewerUiState
@@ -382,7 +382,7 @@ class ScreenshotTest {
         val dark = name.startsWith("player")
         compose.setContent {
             CompositionLocalProvider(LocalWallClock provides { FIXED_TIME }) {
-                WplayerTheme(darkTheme = dark) { content() }
+                MeroTheme(darkTheme = dark) { content() }
             }
         }
         compose.onRoot().captureRoboImage("build/outputs/roborazzi/$name.png")

@@ -1,35 +1,28 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The TV home screen's app banner (320x180): the launcher icon's W on its background.
-     Larger than lint likes for a vector, but only the launcher draws it, once. -->
+<!-- The TV home screen's app banner (320x180): the Mero Player mark on its cream background. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:aapt="http://schemas.android.com/aapt"
-    xmlns:tools="http://schemas.android.com/tools"
     android:width="320dp"
     android:height="180dp"
     android:viewportWidth="320"
-    android:viewportHeight="180"
-    tools:ignore="VectorRaster">
+    android:viewportHeight="180">
     <path
-        android:fillColor="#FF001D34"
-        android:pathData="M0,0 H320 V180 H0 Z" />
-    <!-- The icon's W spans 27..84 x 32..71 (center 55.5, 51.5); scaled 2.2 into the middle. -->
+        android:pathData="M0,0 H320 V180 H0 Z"
+        android:fillColor="#FFF9FCF6" />
     <group
-        android:scaleX="2.2"
-        android:scaleY="2.2"
-        android:translateX="37.9"
-        android:translateY="-23.3">
+        android:translateX="-15.15"
+        android:translateY="-85.50"
+        android:scaleX="0.351"
+        android:scaleY="0.351">
         <path
-            android:pathData="M27,37 H38 L44,58 L50,41 H58 L64,58 L70,42 V32 L84,43 L75,50 L68,71 H60 L54,55 L48,71 H39 Z">
-            <aapt:attr name="android:fillColor">
-                <gradient
-                    android:type="linear"
-                    android:startX="27"
-                    android:startY="37"
-                    android:endX="84"
-                    android:endY="71"
-                    android:startColor="#FF35ADFF"
-                    android:endColor="#FF0097FF" />
-            </aapt:attr>
-        </path>
+            android:pathData="M135,500 a184,184 0 1,0 368,0 a184,184 0 1,0 -368,0 Z M495,500 a184,184 0 1,0 368,0 a184,184 0 1,0 -368,0 Z"
+            android:strokeColor="#FF2B489F"
+            android:strokeWidth="70"
+            android:fillColor="#00000000" />
+        <path
+            android:pathData="M280,424 L280,576 L396,500 Z"
+            android:fillColor="#FF33AA77" />
+        <path
+            android:pathData="M632,452 H632 A14,14 0 0 1 646,466 V534 A14,14 0 0 1 632,548 H632 A14,14 0 0 1 618,534 V466 A14,14 0 0 1 632,452 Z M682,424 H682 A14,14 0 0 1 696,438 V562 A14,14 0 0 1 682,576 H682 A14,14 0 0 1 668,562 V438 A14,14 0 0 1 682,424 Z M732,440 H732 A14,14 0 0 1 746,454 V546 A14,14 0 0 1 732,560 H732 A14,14 0 0 1 718,546 V454 A14,14 0 0 1 732,440 Z"
+            android:fillColor="#FF33AA77" />
     </group>
 </vector>

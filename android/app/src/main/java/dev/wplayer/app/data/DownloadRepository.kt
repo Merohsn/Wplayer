@@ -131,7 +131,7 @@ class DownloadRepository @Inject constructor(
     )
 
     companion object {
-        const val FOLDER_NAME = "Wplayer"
+        const val FOLDER_NAME = "Mero Player"
         private const val DEFAULT_FILE_NAME = "download"
         private const val RETRY_DELAY_SECONDS = 15L
 

@@ -18,7 +18,8 @@ import dev.wplayer.app.ui.common.MAX_MEDIA_SCALE
 import dev.wplayer.app.ui.common.MIN_MEDIA_SCALE
 import dev.wplayer.app.ui.player.PlayerActivity
 import dev.wplayer.app.ui.settings.UpdateDialog
-import dev.wplayer.app.ui.theme.WplayerTheme
+import dev.wplayer.app.ui.theme.MeroAccent
+import dev.wplayer.app.ui.theme.MeroTheme
 import dev.wplayer.app.ui.theme.isDark
 
 @AndroidEntryPoint
@@ -39,7 +40,13 @@ class MainActivity : AppCompatActivity() {
                 enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
                 onDispose {}
             }
-            WplayerTheme(darkTheme = dark, pureBlack = current.appearance.pureBlack, dynamicColor = current.appearance.dynamicColor) {
+            MeroAccent.current = current.appearance.accent
+            MeroTheme(
+                darkTheme = dark,
+                pureBlack = current.appearance.pureBlack,
+                dynamicColor = current.appearance.dynamicColor,
+                accent = current.appearance.accent,
+            ) {
                 CompositionLocalProvider(LocalMediaScale provides current.thumbnailScale.coerceIn(MIN_MEDIA_SCALE, MAX_MEDIA_SCALE)) {
                     WplayerApp(
                         columnView = current.columnView,

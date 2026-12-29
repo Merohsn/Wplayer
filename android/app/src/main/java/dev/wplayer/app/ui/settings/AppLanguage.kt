@@ -13,9 +13,7 @@ import java.util.Locale
 enum class AppLanguage(val tag: String) {
     SYSTEM(""),
     ENGLISH("en"),
-    KOREAN("ko"),
-    CHINESE("zh"),
-    VIETNAMESE("vi"),
+    ARABIC("ar"),
     ;
 
     /** The language's name in itself ("한국어"), so it can be found whatever the current language. */

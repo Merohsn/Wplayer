@@ -14,70 +14,108 @@ import androidx.compose.material.ripple.RippleAlpha
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
-import dev.wplayer.app.data.model.ThemeMode
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.intl.Locale
-import androidx.compose.ui.text.intl.LocaleList
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineBreak
+import dev.wplayer.app.data.model.AccentColor
+import dev.wplayer.app.data.model.ThemeMode
+import android.graphics.Color as AndroidColor
 
-// Material 3 tonal palettes generated from an accent blue (#0097FF) on neutral greys.
-private val LightColors = lightColorScheme(
-    primary = Color(0xFF00629F),
-    onPrimary = Color(0xFFFFFFFF),
-    primaryContainer = Color(0xFFD0E4FF),
-    onPrimaryContainer = Color(0xFF001D34),
-    secondary = Color(0xFF535F70),
-    onSecondary = Color(0xFFFFFFFF),
-    secondaryContainer = Color(0xFFD7E3F8),
-    onSecondaryContainer = Color(0xFF101C2B),
-    tertiary = Color(0xFF6B5778),
-    background = Color(0xFFF8F9FF),
-    onBackground = Color(0xFF191C20),
-    surface = Color(0xFFF8F9FF),
-    onSurface = Color(0xFF191C20),
-    surfaceVariant = Color(0xFFDEE3EB),
-    onSurfaceVariant = Color(0xFF42474E),
-    outline = Color(0xFF72777F),
-    outlineVariant = Color(0xFFC2C7CF),
-    surfaceContainerLowest = Color(0xFFFFFFFF),
-    surfaceContainerLow = Color(0xFFF2F3FA),
-    surfaceContainer = Color(0xFFECEEF4),
-    surfaceContainerHigh = Color(0xFFE6E8EE),
-    surfaceContainerHighest = Color(0xFFE0E2E8),
-)
+/**
+ * The accent chosen in Settings, for screens that draw without loading the
+ * settings first (the player and the picture viewer open from an intent).
+ */
+object MeroAccent {
+    var current: AccentColor = AccentColor.VIOLET
+}
 
-private val DarkColors = darkColorScheme(
-    primary = Color(0xFF9CCAFF),
-    onPrimary = Color(0xFF003256),
-    primaryContainer = Color(0xFF00497A),
-    onPrimaryContainer = Color(0xFFD0E4FF),
-    secondary = Color(0xFFBBC7DB),
-    onSecondary = Color(0xFF253140),
-    secondaryContainer = Color(0xFF3B4858),
-    onSecondaryContainer = Color(0xFFD7E3F8),
-    tertiary = Color(0xFFD7BEE4),
-    background = Color(0xFF111418),
-    onBackground = Color(0xFFE1E2E8),
-    surface = Color(0xFF111418),
-    onSurface = Color(0xFFE1E2E8),
-    surfaceVariant = Color(0xFF42474E),
-    onSurfaceVariant = Color(0xFFC2C7CF),
-    outline = Color(0xFF8C9199),
-    outlineVariant = Color(0xFF42474E),
-    surfaceContainerLowest = Color(0xFF0C0E12),
-    surfaceContainerLow = Color(0xFF191C20),
-    surfaceContainer = Color(0xFF1D2024),
-    surfaceContainerHigh = Color(0xFF272A2F),
-    surfaceContainerHighest = Color(0xFF32353A),
-)
+/**
+ * A Material 3 scheme built from the chosen accent: the accent itself for
+ * buttons, highlights and the bottom bar, and every surface tinted with its
+ * hue, so the colour runs through the whole app rather than sitting on grey.
+ */
+private fun accentScheme(accent: Color, dark: Boolean) = Color(accent.toArgb()).let { seed ->
+    val hsl = FloatArray(3)
+    AndroidColor.colorToHSL(seed.toArgb(), hsl)
+    val hue = hsl[0]
+    val saturation = hsl[1].coerceIn(0.25f, 1f)
+    fun tint(lightness: Float, saturationScale: Float = 1f, saturationBase: Float = 0f): Color =
+        Color.hsl(hue, (saturation * saturationScale + saturationBase).coerceIn(0f, 1f), lightness.coerceIn(0f, 1f))
+
+    if (dark) {
+        darkColorScheme(
+            primary = tint(0.76f, 0.9f),
+            onPrimary = tint(0.17f, 1f),
+            primaryContainer = tint(0.34f, 0.85f),
+            onPrimaryContainer = tint(0.91f, 0.6f),
+            inversePrimary = tint(0.40f, 0.9f),
+            secondary = tint(0.80f, 0.30f, 0.02f),
+            onSecondary = tint(0.17f, 0.4f),
+            secondaryContainer = tint(0.30f, 0.40f),
+            onSecondaryContainer = tint(0.91f, 0.30f),
+            tertiary = tint(0.78f, 0.45f, 0.06f),
+            onTertiary = tint(0.17f, 0.5f),
+            tertiaryContainer = tint(0.32f, 0.50f),
+            onTertiaryContainer = tint(0.91f, 0.40f),
+            background = tint(0.075f, 0.35f),
+            onBackground = tint(0.91f, 0.12f),
+            surface = tint(0.075f, 0.35f),
+            onSurface = tint(0.91f, 0.12f),
+            surfaceVariant = tint(0.30f, 0.25f),
+            onSurfaceVariant = tint(0.82f, 0.15f),
+            outline = tint(0.60f, 0.20f),
+            outlineVariant = tint(0.32f, 0.20f),
+            surfaceContainerLowest = tint(0.05f, 0.30f),
+            surfaceContainerLow = tint(0.11f, 0.30f),
+            surfaceContainer = tint(0.13f, 0.30f),
+            surfaceContainerHigh = tint(0.17f, 0.30f),
+            surfaceContainerHighest = tint(0.21f, 0.30f),
+            inverseSurface = tint(0.91f, 0.12f),
+            inverseOnSurface = tint(0.15f, 0.20f),
+        )
+    } else {
+        lightColorScheme(
+            primary = tint(0.36f, 0.95f),
+            onPrimary = Color.White,
+            primaryContainer = tint(0.90f, 0.70f),
+            onPrimaryContainer = tint(0.16f, 0.90f),
+            inversePrimary = tint(0.76f, 0.90f),
+            secondary = tint(0.44f, 0.35f, 0.02f),
+            onSecondary = Color.White,
+            secondaryContainer = tint(0.92f, 0.45f),
+            onSecondaryContainer = tint(0.18f, 0.55f),
+            tertiary = tint(0.40f, 0.50f, 0.05f),
+            onTertiary = Color.White,
+            tertiaryContainer = tint(0.91f, 0.55f),
+            onTertiaryContainer = tint(0.17f, 0.60f),
+            background = tint(0.985f, 0.30f),
+            onBackground = tint(0.13f, 0.18f),
+            surface = tint(0.985f, 0.30f),
+            onSurface = tint(0.13f, 0.18f),
+            surfaceVariant = tint(0.90f, 0.25f),
+            onSurfaceVariant = tint(0.33f, 0.20f),
+            outline = tint(0.55f, 0.20f),
+            outlineVariant = tint(0.82f, 0.20f),
+            surfaceContainerLowest = Color.White,
+            surfaceContainerLow = tint(0.97f, 0.35f),
+            surfaceContainer = tint(0.95f, 0.35f),
+            surfaceContainerHigh = tint(0.93f, 0.35f),
+            surfaceContainerHighest = tint(0.90f, 0.35f),
+            inverseSurface = tint(0.20f, 0.20f),
+            inverseOnSurface = tint(0.95f, 0.25f),
+        )
+    }
+}
 
 @Composable
-fun WplayerTheme(
+fun MeroTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
     pureBlack: Boolean = false,
-    /** Colors from the wallpaper (Android 12+) instead of the app's blue. */
+    /** Colors from the wallpaper (Android 12+) instead of the chosen accent. */
     dynamicColor: Boolean = false,
+    accent: AccentColor = MeroAccent.current,
     content: @Composable () -> Unit,
 ) {
     val base = when {
@@ -85,8 +123,7 @@ fun WplayerTheme(
             val context = LocalContext.current
             if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
         }
-        darkTheme -> DarkColors
-        else -> LightColors
+        else -> accentScheme(Color(accent.argb), darkTheme)
     }
     // OLED black: only the large background surfaces; containers keep their tint for contrast.
     val colorScheme = if (darkTheme && pureBlack) {
@@ -94,7 +131,7 @@ fun WplayerTheme(
     } else {
         base
     }
-    MaterialTheme(colorScheme = colorScheme, typography = KoreanTypography) {
+    MaterialTheme(colorScheme = colorScheme, typography = MeroTypography) {
         CompositionLocalProvider(LocalRippleConfiguration provides FocusVisibleRipple, content = content)
     }
 }
@@ -120,30 +157,28 @@ fun ThemeMode.isDark(): Boolean = when (this) {
 }
 
 /**
- * Default Material type scale with phrase-based line breaking, so Korean wraps
- * between words ("없습니다" stays whole) instead of between syllables.
- * The breaker keys off the text locale, so Korean is set explicitly rather
- * than relying on the device language. Honored on Android 13+.
+ * The default type scale with heavier weights, as the user asks of every Mero
+ * app, and phrase-based line breaking so labels wrap between words instead of
+ * breaking mid-word. Honored on Android 13+.
  */
-private val KoreanTypography: Typography = Typography().run {
+private val MeroTypography: Typography = Typography().run {
     val lineBreak = LineBreak.Paragraph.copy(wordBreak = LineBreak.WordBreak.Phrase)
-    val korean = LocaleList(Locale("ko-KR"))
-    fun TextStyle.korean() = copy(lineBreak = lineBreak, localeList = korean)
+    fun TextStyle.heavy(weight: FontWeight) = copy(fontWeight = weight, lineBreak = lineBreak)
     copy(
-        displayLarge = displayLarge.korean(),
-        displayMedium = displayMedium.korean(),
-        displaySmall = displaySmall.korean(),
-        headlineLarge = headlineLarge.korean(),
-        headlineMedium = headlineMedium.korean(),
-        headlineSmall = headlineSmall.korean(),
-        titleLarge = titleLarge.korean(),
-        titleMedium = titleMedium.korean(),
-        titleSmall = titleSmall.korean(),
-        bodyLarge = bodyLarge.korean(),
-        bodyMedium = bodyMedium.korean(),
-        bodySmall = bodySmall.korean(),
-        labelLarge = labelLarge.korean(),
-        labelMedium = labelMedium.korean(),
-        labelSmall = labelSmall.korean(),
+        displayLarge = displayLarge.heavy(FontWeight.SemiBold),
+        displayMedium = displayMedium.heavy(FontWeight.SemiBold),
+        displaySmall = displaySmall.heavy(FontWeight.SemiBold),
+        headlineLarge = headlineLarge.heavy(FontWeight.Bold),
+        headlineMedium = headlineMedium.heavy(FontWeight.Bold),
+        headlineSmall = headlineSmall.heavy(FontWeight.SemiBold),
+        titleLarge = titleLarge.heavy(FontWeight.Bold),
+        titleMedium = titleMedium.heavy(FontWeight.SemiBold),
+        titleSmall = titleSmall.heavy(FontWeight.SemiBold),
+        bodyLarge = bodyLarge.heavy(FontWeight.Medium),
+        bodyMedium = bodyMedium.heavy(FontWeight.Medium),
+        bodySmall = bodySmall.heavy(FontWeight.Medium),
+        labelLarge = labelLarge.heavy(FontWeight.SemiBold),
+        labelMedium = labelMedium.heavy(FontWeight.SemiBold),
+        labelSmall = labelSmall.heavy(FontWeight.Medium),
     )
 }

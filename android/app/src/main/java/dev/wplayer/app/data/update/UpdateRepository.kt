@@ -80,7 +80,7 @@ class UpdateRepository @Inject constructor(
     private val releases = GitHubReleases(
         repository = BuildConfig.UPDATE_REPOSITORY,
         token = BuildConfig.UPDATE_TOKEN,
-        userAgent = "Wplayer/${BuildConfig.VERSION_NAME}",
+        userAgent = "MeroPlayer/${BuildConfig.VERSION_NAME}",
     )
 
     /** Checks unless one is running; [onlyIfDue] skips it when the last check was recent. */

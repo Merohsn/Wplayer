@@ -69,7 +69,7 @@ android {
     }
 
     defaultConfig {
-        applicationId = "dev.wplayer"
+        applicationId = "com.mero.player"
         minSdk = 29
         targetSdk = 37
         versionCode = releaseVersionCode
@@ -115,12 +115,12 @@ android {
         isCoreLibraryDesugaringEnabled = true
     }
 
-    // English by default (values/), Korean in values-ko/, Chinese in values-zh/, Vietnamese in
-    // values-vi/; the generated locale config lists them for the system's per-app language setting.
+    // English by default (values/), Arabic in values-ar/; the generated locale config lists them
+    // for the system's per-app language setting.
     // Libraries' translations into other languages are dropped, so their text matches the app's language.
     androidResources {
         generateLocaleConfig = true
-        localeFilters += listOf("en", "ko", "zh", "vi")
+        localeFilters += listOf("en", "ar")
     }
 
     buildFeatures {

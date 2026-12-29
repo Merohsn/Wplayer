@@ -33,6 +33,23 @@ data class GestureSettings(
 @Serializable
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
+/** The accent the whole app is tinted with. */
+@Serializable
+enum class AccentColor(val argb: Long) {
+    VIOLET(0xFF7C4DFFL),
+    BLUE(0xFF2979FFL),
+    TEAL(0xFF00BFA5L),
+    GREEN(0xFF2E7D32L),
+    LIME(0xFF9CCC65L),
+    AMBER(0xFFFFB300L),
+    ORANGE(0xFFF4511EL),
+    RED(0xFFE53935L),
+    PINK(0xFFEC407AL),
+    MAGENTA(0xFFD500F9L),
+    INDIGO(0xFF3949ABL),
+    SLATE(0xFF546E7AL),
+}
+
 @Serializable
 data class AppearanceSettings(
     /** Dark by default: a video app is mostly used in dim rooms. */
@@ -40,6 +57,8 @@ data class AppearanceSettings(
     val dynamicColor: Boolean = false,
     /** Pure black dark theme, for OLED screens. */
     val pureBlack: Boolean = false,
+    /** The accent the app is tinted with; wallpaper colours replace it when [dynamicColor] is on. */
+    val accent: AccentColor = AccentColor.VIOLET,
 )
 
 /** Whether to continue a file from where it was left. */

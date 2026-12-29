@@ -393,6 +393,11 @@ private fun LazyListScope.appearanceSection(settings: AppSettings, onUpdate: ((A
             onUpdate { it.copy(appearance = it.appearance.copy(pureBlack = on)) }
         }
     }
+    item {
+        AccentRow(appearance.accent) { accent ->
+            onUpdate { it.copy(appearance = it.appearance.copy(accent = accent)) }
+        }
+    }
 }
 
 private fun LazyListScope.playbackSection(settings: AppSettings, onUpdate: ((AppSettings) -> AppSettings) -> Unit) {

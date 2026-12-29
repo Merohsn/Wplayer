@@ -73,7 +73,7 @@ import dev.wplayer.app.ui.common.CenteredMessage
 import dev.wplayer.app.ui.common.UserError
 import dev.wplayer.app.ui.common.message
 import dev.wplayer.app.ui.common.rememberDeviceAuthentication
-import dev.wplayer.app.ui.theme.WplayerTheme
+import dev.wplayer.app.ui.theme.MeroTheme
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import me.saket.telephoto.zoomable.HardwareShortcutsSpec
@@ -128,7 +128,7 @@ fun ImageViewerScreen(viewModel: ImageViewerViewModel, onBack: () -> Unit) {
 @Composable
 internal fun ImageViewerContent(state: ImageViewerUiState, actions: ImageViewerActions) {
     LightSystemBarIcons()
-    WplayerTheme(darkTheme = true, pureBlack = true) {
+    MeroTheme(darkTheme = true, pureBlack = true) {
         Surface(color = Color.Black, modifier = Modifier.fillMaxSize()) {
             val pages = state.pages.takeUnless { state.hiddenByLock }.orEmpty()
             if (pages.isNotEmpty()) {

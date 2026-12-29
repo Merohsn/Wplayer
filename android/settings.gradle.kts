@@ -20,7 +20,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "Wplayer"
+rootProject.name = "MeroPlayer"
 
 include(":app")
 include(":core:native")

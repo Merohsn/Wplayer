@@ -37,7 +37,7 @@ import dev.wplayer.app.R
 import dev.wplayer.app.data.model.OrientationMode
 import dev.wplayer.app.ui.common.isTelevision
 import dev.wplayer.app.ui.player.PlaybackRequest.Companion.writeTo
-import dev.wplayer.app.ui.theme.WplayerTheme
+import dev.wplayer.app.ui.theme.MeroTheme
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -85,7 +85,7 @@ class PlayerActivity : AppCompatActivity() {
         }
 
         setContent {
-            WplayerTheme(darkTheme = true) {
+            MeroTheme(darkTheme = true) {
                 PlayerScreen(
                     viewModel = viewModel,
                     inPictureInPicture = inPictureInPicture,
