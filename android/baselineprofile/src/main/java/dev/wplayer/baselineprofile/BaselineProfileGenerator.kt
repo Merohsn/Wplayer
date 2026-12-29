@@ -59,7 +59,7 @@ class BaselineProfileGenerator {
     }
 
     private companion object {
-        const val PACKAGE = "dev.wplayer"
+        const val PACKAGE = "com.mero.player"
         const val TIMEOUT_MS = 5_000L
     }
 }
