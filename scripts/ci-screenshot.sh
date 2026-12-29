@@ -63,4 +63,13 @@ sleep 3
 python3 scripts/tap_text.py "Accent colour" "لون التمييز" --scroll=4 || true
 "$ADB" exec-out screencap -p > shots/06-accent.png
 
+# 5. The app in Arabic, which is the other language it ships.
+"$ADB" shell cmd locale set-app-locales "$PKG" --locales ar || true
+sleep 4
+"$ADB" shell am force-stop "$PKG"
+"$ADB" shell am start -n "$PKG/dev.wplayer.app.MainActivity"
+sleep 6
+"$ADB" exec-out screencap -p > shots/07-arabic.png
+"$ADB" shell cmd locale set-app-locales "$PKG" --locales "" || true
+
 ls -la shots
