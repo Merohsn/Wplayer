@@ -106,7 +106,7 @@ jobs:
       - name: Build APK
         run: |
           cd android
-          ./gradlew --console=plain --no-daemon --stacktrace :app:${{ inputs.gradle_task }}
+          ./gradlew --console=plain --no-daemon --stacktrace -Pmero.abis=${{ inputs.abis }} :app:${{ inputs.gradle_task }}
           find app/build/outputs -name '*.apk' -exec ls -la {} \;
 
       - name: Name the APK
