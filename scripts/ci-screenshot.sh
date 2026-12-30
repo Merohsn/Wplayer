@@ -34,22 +34,27 @@ ffmpeg -y -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=40" \
 sleep 8
 "$ADB" exec-out screencap -p > shots/01-library.png
 
-# 2. The player, opened straight on the clip.
+# 2. The player, opened straight on the clip. Android shows its own
+#    "Viewing full screen" tip the first time an app goes full screen; tap it
+#    away so the pictures show the app and not the system's.
 "$ADB" shell am start -a android.intent.action.VIEW \
     -d "file:///sdcard/Movies/MeroPlayerTestClip.mp4" -t video/mp4 \
     -n "$PKG/dev.wplayer.app.ui.player.OpenWithPlayer"
 sleep 15
+python3 scripts/tap_text.py "Got it" || true
+sleep 3
 "$ADB" exec-out screencap -p > shots/02-player.png
-# A second frame, later in the clip, with the transport controls shown by a tap.
-"$ADB" shell input tap 540 1200
+# Show the transport controls by tapping the picture once.
+"$ADB" shell input tap 360 800
 sleep 2
 "$ADB" exec-out screencap -p > shots/03-player-controls.png
 
-# 3. Settings, then About.
-"$ADB" shell input keyevent KEYCODE_BACK
+# 3. About, with the player closed first so its picture-in-picture window does
+#    not sit on top of the list.
+"$ADB" shell am force-stop "$PKG"
 sleep 2
 "$ADB" shell am start -n "$PKG/dev.wplayer.app.MainActivity"
-sleep 4
+sleep 5
 python3 scripts/tap_text.py "Settings" "الإعدادات" || true
 sleep 3
 "$ADB" exec-out screencap -p > shots/04-settings.png
