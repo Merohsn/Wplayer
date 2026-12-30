@@ -12,6 +12,9 @@ mkdir -p shots
 "$ADB" shell settings put global window_animation_scale 0
 "$ADB" shell settings put global transition_animation_scale 0
 "$ADB" shell settings put global animator_duration_scale 0
+# A slow emulator raises "isn't responding" boxes over the app, and every tap
+# after that lands on the box instead of the screen. Keep them off the display.
+"$ADB" shell settings put global hide_error_dialogs 1
 
 APK=$(ls android/app/build/outputs/apk/release/*.apk | head -1)
 echo "installing $APK"
@@ -90,18 +93,32 @@ sleep 6
 
 # 6. A real notification from the app itself: Settings -> Subtitles ->
 #    Download model starts the model-download worker, whose foreground
-#    notification carries the app's own status-bar glyph.
-"$ADB" shell am force-stop "$PKG"
-sleep 2
-"$ADB" shell am start -n "$PKG/dev.wplayer.app.MainActivity"
-sleep 5
-python3 scripts/tap_text.py "Settings" "الإعدادات" || true
-sleep 3
-python3 scripts/tap_text.py "Subtitles" "الترجمة" --scroll=4 || true
-sleep 3
-"$ADB" exec-out screencap -p > shots/08-subtitles-settings.png
-python3 scripts/tap_text.py "Download model" "تنزيل النموذج" --scroll=6 || true
-sleep 8
+#    notification carries the app's own status-bar glyph. The walk is retried
+#    until the notification is actually there, so a slow frame cannot leave a
+#    screenshot of an empty status bar.
+notified() {
+    "$ADB" shell dumpsys notification --noredact 2>/dev/null | grep -q "pkg=com.mero.player"
+}
+for attempt in 1 2 3; do
+    "$ADB" shell am force-stop "$PKG"
+    sleep 2
+    "$ADB" shell am start -n "$PKG/dev.wplayer.app.MainActivity"
+    sleep 8
+    python3 scripts/tap_text.py "Settings" "الإعدادات" || true
+    sleep 4
+    python3 scripts/tap_text.py "Subtitles" "الترجمة" --scroll=4 || true
+    sleep 4
+    "$ADB" exec-out screencap -p > shots/08-subtitles-settings.png
+    python3 scripts/tap_text.py "Download model" "تنزيل النموذج" --scroll=6 || true
+    sleep 10
+    if notified; then
+        echo "the app's notification is up (attempt $attempt)"
+        break
+    fi
+    echo "no notification yet (attempt $attempt), clearing any dialog and retrying"
+    python3 scripts/tap_text.py "Wait" || true
+    sleep 3
+done
 "$ADB" exec-out screencap -p > shots/09-statusbar.png
 "$ADB" shell cmd statusbar expand-notifications || true
 sleep 3
