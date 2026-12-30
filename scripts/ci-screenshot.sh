@@ -29,6 +29,17 @@ ffmpeg -y -f lavfi -i "testsrc2=size=1280x720:rate=30:duration=40" \
 "$ADB" shell am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE \
     -d file:///sdcard/Movies/MeroPlayerTestClip.mp4 > /dev/null || true
 
+# 0. The launcher as it draws the icon: the home screen, then the app drawer
+#    where the icon sits at its full launcher size.
+"$ADB" shell input keyevent KEYCODE_HOME
+sleep 3
+"$ADB" exec-out screencap -p > shots/00-home.png
+"$ADB" shell input swipe 540 1900 540 500 400
+sleep 3
+"$ADB" exec-out screencap -p > shots/00-drawer.png
+"$ADB" shell input keyevent KEYCODE_HOME
+sleep 2
+
 # 1. The library screen as it opens.
 "$ADB" shell am start -n "$PKG/dev.wplayer.app.MainActivity"
 sleep 8
@@ -76,5 +87,26 @@ sleep 4
 sleep 6
 "$ADB" exec-out screencap -p > shots/07-arabic.png
 "$ADB" shell cmd locale set-app-locales "$PKG" --locales "" || true
+
+# 6. A real notification from the app itself: Settings -> Subtitles ->
+#    Download model starts the model-download worker, whose foreground
+#    notification carries the app's own status-bar glyph.
+"$ADB" shell am force-stop "$PKG"
+sleep 2
+"$ADB" shell am start -n "$PKG/dev.wplayer.app.MainActivity"
+sleep 5
+python3 scripts/tap_text.py "Settings" "الإعدادات" || true
+sleep 3
+python3 scripts/tap_text.py "Subtitles" "الترجمة" --scroll=4 || true
+sleep 3
+"$ADB" exec-out screencap -p > shots/08-subtitles-settings.png
+python3 scripts/tap_text.py "Download model" "تنزيل النموذج" --scroll=6 || true
+sleep 8
+"$ADB" exec-out screencap -p > shots/09-statusbar.png
+"$ADB" shell cmd statusbar expand-notifications || true
+sleep 3
+"$ADB" exec-out screencap -p > shots/10-notification.png
+"$ADB" shell cmd statusbar collapse || true
+"$ADB" shell dumpsys notification --noredact 2>/dev/null | grep -iE "pkg=com.mero.player|android.title|smallIcon|icon=" | head -40 > shots/11-notification-dump.txt || true
 
 ls -la shots
