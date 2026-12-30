@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Mero Player's icon: Amr's artwork in full colour, with no themed or monochrome layer. -->
+<!--
+  Amr's artwork in full colour, kept whole: the drawing sits inside the 72 dp safe
+  zone, so no launcher mask can reach it, and the background layer carries the
+  artwork's own edge colours outward so a circle, squircle or teardrop mask cuts
+  only that fill. No monochrome layer: a themed-icon setting cannot recolour it.
+-->
 <adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">
-    <background android:drawable="@color/ic_launcher_background" />
+    <background android:drawable="@mipmap/ic_launcher_background" />
     <foreground android:drawable="@mipmap/ic_launcher_foreground" />
 </adaptive-icon>
