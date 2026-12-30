@@ -88,6 +88,7 @@ abstract class CargoNdkTask @Inject constructor(private val exec: ExecOperations
                 val (rustTriple, clangTriple) = when (abi) {
                     "arm64-v8a" -> "aarch64-linux-android" to "aarch64-linux-android"
                     "armeabi-v7a" -> "armv7-linux-androideabi" to "armv7a-linux-androideabi"
+                    "x86_64" -> "x86_64-linux-android" to "x86_64-linux-android"
                     else -> error("no Rust target for $abi")
                 }
                 // The NDK ships x86_64 host tools on every OS, Apple silicon included.
