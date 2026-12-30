@@ -149,7 +149,7 @@ class TranscriptionWorker @AssistedInject constructor(
     private fun notification(title: String, done: Double, duration: Double) = progressNotification(
         applicationContext,
         WorkChannel.AI,
-        android.R.drawable.ic_menu_edit,
+        R.drawable.ic_notification,
         title = applicationContext.getString(R.string.ai_subtitles_running),
         text = if (duration > 0) "$title · ${clock(done)} / ${clock(duration)}" else title,
         fraction = if (duration > 0) (done / duration).toFloat().coerceIn(0f, 1f) else null,

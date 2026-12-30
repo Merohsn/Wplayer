@@ -141,7 +141,7 @@ class DownloadWorker @AssistedInject constructor(
     private fun notification(download: DownloadEntity, progress: Float?) = progressNotification(
         applicationContext,
         WorkChannel.DOWNLOADS,
-        android.R.drawable.stat_sys_download,
+        R.drawable.ic_notification,
         title = download.name,
         text = applicationContext.getString(R.string.download_notification_running),
         fraction = progress,

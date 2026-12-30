@@ -123,7 +123,7 @@ class ModelDownloadWorker @AssistedInject constructor(
     private fun notification(model: WhisperModel, fraction: Float?) = progressNotification(
         applicationContext,
         WorkChannel.AI,
-        android.R.drawable.stat_sys_download,
+        R.drawable.ic_notification,
         title = applicationContext.getString(R.string.ai_model_downloading),
         text = model.fileName,
         fraction = fraction,
